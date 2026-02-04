@@ -63,7 +63,7 @@ class MediaControllerManager(private val context: Context) {
     
     private val _playbackState = MutableStateFlow(Player.STATE_IDLE)
     val playbackState: StateFlow<Int> = _playbackState.asStateFlow()
-    
+
     /**
      * Establece si las notificaciones están permitidas por el usuario
      */
@@ -82,7 +82,7 @@ class MediaControllerManager(private val context: Context) {
             // Continuar sin errores si falla la comunicación
         }
     }
-    
+
     /**
      * Inicializa la conexión con el PlaybackService
      */
@@ -156,7 +156,7 @@ class MediaControllerManager(private val context: Context) {
                 updateDurationAndPosition()
             }
         })
-        
+
         // Inicializar estados actuales
         mediaController?.let { controller ->
             _isPlaying.value = controller.isPlaying
@@ -200,16 +200,16 @@ class MediaControllerManager(private val context: Context) {
         mediaController?.let { controller ->
             val currentDuration = controller.duration
             val currentPosition = controller.currentPosition
-            
+
             // Solo actualizar si tenemos valores válidos
             if (currentDuration > 0) {
                 _duration.value = currentDuration
             }
-            
+
             if (currentPosition >= 0) {
                 _currentPosition.value = currentPosition
             }
-            
+
             // También actualizar la canción actual con la nueva duración
             _currentSong.value?.let { song ->
                 if (song.duration != currentDuration && currentDuration > 0) {
@@ -228,12 +228,12 @@ class MediaControllerManager(private val context: Context) {
             while (isActive && _isPlaying.value) {
                 mediaController?.let { controller ->
                     _currentPosition.value = controller.currentPosition
-                    
+
                     // También actualizar duración si aún no la tenemos o cambió
                     val currentDuration = controller.duration
                     if (currentDuration > 0 && _duration.value != currentDuration) {
                         _duration.value = currentDuration
-                        
+
                         // Actualizar la canción actual con la nueva duración
                         _currentSong.value?.let { song ->
                             if (song.duration != currentDuration) {
@@ -272,11 +272,11 @@ class MediaControllerManager(private val context: Context) {
                 )
                 .build()
         }
-        
+
         mediaController?.setMediaItems(mediaItems, startIndex, 0)
         mediaController?.prepare()
     }
-    
+
     /**
      * Actualiza la playlist sin cambiar la canción actual
      */
@@ -299,7 +299,7 @@ class MediaControllerManager(private val context: Context) {
                     )
                     .build()
             }
-            
+
             // Buscar el índice de la canción actual en la nueva playlist
             val newIndex = if (currentSongId != null) {
                 mediaItems.indexOfFirst { it.mediaId == currentSongId }
@@ -311,7 +311,7 @@ class MediaControllerManager(private val context: Context) {
                 // La canción actual existe en la nueva playlist
                 controller.setMediaItems(mediaItems, newIndex, currentPosition)
                 controller.prepare()
-                
+
                 // Restaurar el estado de reproducción
                 if (wasPlaying) {
                     controller.play()
@@ -322,18 +322,18 @@ class MediaControllerManager(private val context: Context) {
             }
         }
     }
-    
+
     /**
      * Controles de reproducción
      */
     fun play() {
         mediaController?.play()
     }
-    
+
     fun pause() {
         mediaController?.pause()
     }
-    
+
     fun togglePlayPause() {
         if (_isPlaying.value) {
             pause()
@@ -341,38 +341,38 @@ class MediaControllerManager(private val context: Context) {
             play()
         }
     }
-    
+
     fun seekToNext() {
         mediaController?.seekToNext()
     }
-    
+
     fun seekToPrevious() {
         mediaController?.seekToPrevious()
     }
-    
+
     fun seekTo(positionMs: Long) {
         mediaController?.seekTo(positionMs)
     }
-    
+
     fun seekToIndex(index: Int) {
         mediaController?.seekToDefaultPosition(index)
         mediaController?.play()
     }
-    
+
     /**
      * Obtiene la posición actual de reproducción
      */
     fun getCurrentPosition(): Long {
         return mediaController?.currentPosition ?: 0L
     }
-    
+
     /**
      * Obtiene la duración total de la canción actual
      */
     fun getDuration(): Long {
         return mediaController?.duration ?: 0L
     }
-    
+
     /**
      * Alterna el modo aleatorio (shuffle)
      */

@@ -38,7 +38,7 @@ fun FolderSongsScreen(
 ) {
     // Estado de búsqueda local para esta pantalla
     var localSearchQuery by remember { mutableStateOf("") }
-    
+
     // Estado para mostrar/ocultar la barra de búsqueda
     var showSearchBar by remember { mutableStateOf(false) }
     
@@ -96,7 +96,7 @@ fun FolderSongsScreen(
                     } else {
                         "Mostrando $displayedSongs de $totalSongs canciones"
                     }
-                    
+
                     Text(
                         text = countText,
                         style = MaterialTheme.typography.bodyMedium,
@@ -115,7 +115,7 @@ fun FolderSongsScreen(
             actions = {
                 // Botón de búsqueda en el TopAppBar
                 IconButton(
-                    onClick = { 
+                    onClick = {
                         showSearchBar = !showSearchBar
                         if (!showSearchBar) {
                             localSearchQuery = ""
@@ -143,11 +143,11 @@ fun FolderSongsScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
-                placeholder = { 
+                placeholder = {
                     Text(
                         "Buscar por título, artista...",
                         color = Color.Gray
-                    ) 
+                    )
                 },
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedTextColor = Color.White,
@@ -188,7 +188,7 @@ fun FolderSongsScreen(
                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
                         textAlign = TextAlign.Center
                     )
-                    
+
                     if (localSearchQuery.isNotBlank() && allSongsInFolder.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(

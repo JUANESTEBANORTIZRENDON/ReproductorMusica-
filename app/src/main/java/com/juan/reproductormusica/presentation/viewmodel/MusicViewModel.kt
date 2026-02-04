@@ -274,6 +274,12 @@ class MusicViewModel(
         }
     }
 
+    private fun MediaControllerManager.updatePlaylistWithoutChangingSong(
+        songs: List<Song>
+    ) {
+        TODO("Not yet implemented")
+    }
+
     /**
      * Reproduce una canción específica de la playlist actual por índice
      */
@@ -436,39 +442,35 @@ class MusicViewModel(
         _searchQuery.value = query
     }
 
-    // ========================================
-    // MÉTODOS DEL TEMPORIZADOR DE SUSPENSIÓN
-    // ========================================
-
     /**
      * Configura el temporizador de suspensión para una hora específica
      */
     fun setSleepTimer(hour: Int, minute: Int) {
         // Cancelar temporizador anterior si existe
         cancelSleepTimer()
-        
+
         val calendar = Calendar.getInstance()
         val now = System.currentTimeMillis()
-        
+
         // Configurar la hora objetivo
         calendar.set(Calendar.HOUR_OF_DAY, hour)
         calendar.set(Calendar.MINUTE, minute)
         calendar.set(Calendar.SECOND, 0)
         calendar.set(Calendar.MILLISECOND, 0)
-        
+
         var targetTime = calendar.timeInMillis
-        
+
         // Si la hora ya pasó hoy, programar para mañana
         if (targetTime <= now) {
             calendar.add(Calendar.DAY_OF_MONTH, 1)
             targetTime = calendar.timeInMillis
         }
-        
+
         val delayMs = targetTime - now
-        
+
         _sleepTimerActive.value = true
         _sleepTimerEndTime.value = targetTime
-        
+
         sleepTimerJob = viewModelScope.launch {
             // Actualizar tiempo restante cada segundo
             while (_sleepTimerActive.value && System.currentTimeMillis() < targetTime) {
@@ -476,7 +478,7 @@ class MusicViewModel(
                 _sleepTimerRemainingTime.value = remaining.coerceAtLeast(0)
                 delay(1000)
             }
-            
+
             // Ejecutar suspensión si el temporizador no fue cancelado
             if (_sleepTimerActive.value) {
                 executeSleepAction()
@@ -490,13 +492,13 @@ class MusicViewModel(
     fun setSleepTimerInMinutes(minutes: Int) {
         // Cancelar temporizador anterior si existe
         cancelSleepTimer()
-        
+
         val now = System.currentTimeMillis()
         val targetTime = now + (minutes * 60 * 1000L)
-        
+
         _sleepTimerActive.value = true
         _sleepTimerEndTime.value = targetTime
-        
+
         sleepTimerJob = viewModelScope.launch {
             // Actualizar tiempo restante cada segundo
             while (_sleepTimerActive.value && System.currentTimeMillis() < targetTime) {
@@ -504,7 +506,7 @@ class MusicViewModel(
                 _sleepTimerRemainingTime.value = remaining.coerceAtLeast(0)
                 delay(1000)
             }
-            
+
             // Ejecutar suspensión si el temporizador no fue cancelado
             if (_sleepTimerActive.value) {
                 executeSleepAction()
@@ -530,12 +532,12 @@ class MusicViewModel(
         viewModelScope.launch {
             // Detener la reproducción
             pause()
-            
+
             // Resetear estados del temporizador
             _sleepTimerActive.value = false
             _sleepTimerEndTime.value = null
             _sleepTimerRemainingTime.value = 0L
-            
+
             // Cerrar la aplicación después de un breve delay
             delay(500)
             exitProcess(0)
@@ -547,12 +549,12 @@ class MusicViewModel(
      */
     fun formatSleepTimerRemaining(timeMs: Long): String {
         if (timeMs <= 0) return "00:00:00"
-        
+
         val totalSeconds = timeMs / 1000
         val hours = totalSeconds / 3600
         val minutes = (totalSeconds % 3600) / 60
         val seconds = totalSeconds % 60
-        
+
         return String.format("%02d:%02d:%02d", hours, minutes, seconds)
     }
 

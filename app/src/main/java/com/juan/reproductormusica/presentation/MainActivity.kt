@@ -54,7 +54,7 @@ class MainActivity : ComponentActivity() {
                 
                 // Crear NavController
                 val navController = rememberNavController()
-                
+
                 // Crear CoroutineScope para operaciones asíncronas
                 val coroutineScope = rememberCoroutineScope()
 
@@ -66,19 +66,19 @@ class MainActivity : ComponentActivity() {
                         canciones = MusicRepository.getAllSongs(this@MainActivity)
                     }
                 }
-                
+
                 // SharedPreferences para controlar estado de permisos
-                val sharedPrefs = remember { 
-                    getSharedPreferences("music_app_prefs", Context.MODE_PRIVATE) 
+                val sharedPrefs = remember {
+                    getSharedPreferences("music_app_prefs", Context.MODE_PRIVATE)
                 }
-                
+
                 // Estado para controlar permisos
-                var notificationPermissionAsked by remember { 
-                    mutableStateOf(sharedPrefs.getBoolean("notification_permission_asked", false)) 
+                var notificationPermissionAsked by remember {
+                    mutableStateOf(sharedPrefs.getBoolean("notification_permission_asked", false))
                 }
                 var storagePermissionGranted by remember { mutableStateOf(false) }
                 var notificationsConfigured by remember { mutableStateOf(false) }
-                
+
                 // Launcher para permisos de notificaciones (PRIMERO)
                 val notificationPermissionLauncher = rememberLauncherForActivityResult(
                     contract = ActivityResultContracts.RequestPermission()
@@ -88,16 +88,16 @@ class MainActivity : ComponentActivity() {
                         .putBoolean("notification_permission_asked", true)
                         .putBoolean("notification_permission_granted", isGranted)
                         .apply()
-                    
+
                     notificationPermissionAsked = true
                     notificationsConfigured = true
-                    
+
                     // Configurar notificaciones con delay para asegurar que el servicio esté listo
                     coroutineScope.launch {
                         delay(500) // Esperar medio segundo
                         mediaControllerManager.setNotificationsAllowed(isGranted)
                     }
-                    
+
                     // Ahora solicitar permisos de almacenamiento
                     val storagePermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         Manifest.permission.READ_MEDIA_AUDIO
@@ -111,13 +111,13 @@ class MainActivity : ComponentActivity() {
                     // PARA TESTING: Resetear permisos para forzar solicitud
                     sharedPrefs.edit().clear().apply()
                     println("DEBUG: Permisos reseteados para testing")
-                    
+
                     // FORZAR solicitud de permisos en orden correcto
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                         // Verificar si ya se solicitaron los permisos de notificaciones
                         val alreadyAsked = sharedPrefs.getBoolean("notification_permission_asked", false)
                         println("DEBUG: Android ${Build.VERSION.SDK_INT}, alreadyAsked: $alreadyAsked")
-                        
+
                         if (!alreadyAsked) {
                             // PRIMERA VEZ - SIEMPRE solicitar permisos de notificaciones PRIMERO
                             println("DEBUG: Solicitando permisos de notificaciones por primera vez")
@@ -126,13 +126,13 @@ class MainActivity : ComponentActivity() {
                             // Ya se pidió antes, usar resultado guardado
                             val granted = sharedPrefs.getBoolean("notification_permission_granted", false)
                             println("DEBUG: Permisos ya solicitados antes. Granted: $granted")
-                            
+
                             // Configurar servicio
                             coroutineScope.launch {
                                 delay(500)
                                 mediaControllerManager.setNotificationsAllowed(granted)
                             }
-                            
+
                             // Continuar con almacenamiento
                             val storagePermission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                                 Manifest.permission.READ_MEDIA_AUDIO
@@ -145,7 +145,7 @@ class MainActivity : ComponentActivity() {
                         // Android 12 y anteriores - habilitar notificaciones por defecto
                         println("DEBUG: Android 12 o anterior, habilitando notificaciones por defecto")
                         mediaControllerManager.setNotificationsAllowed(true)
-                        
+
                         // Solicitar solo almacenamiento
                         storagePermissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
                     }
@@ -169,7 +169,12 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
-    
+
+    private fun MediaControllerManager.setNotificationsAllowed(
+        granted: Boolean
+    ) {
+    }
+
     override fun onDestroy() {
         super.onDestroy()
         // Liberar recursos del MediaController

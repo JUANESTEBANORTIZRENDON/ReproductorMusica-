@@ -72,7 +72,7 @@ fun SearchAndFilterBar(
                         tint = if (showSearchField || searchQuery.isNotEmpty()) Color(0xFFE53935) else Color(0xFFBBBBBB)
                     )
                 }
-                
+
                 // Campo de búsqueda como overlay/popup (ancho reducido para no tocar el filtro)
                 this@Row.AnimatedVisibility(
                     visible = showSearchField,

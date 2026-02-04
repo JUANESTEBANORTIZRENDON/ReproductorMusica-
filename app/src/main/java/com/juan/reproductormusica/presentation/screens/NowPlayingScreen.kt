@@ -46,7 +46,7 @@ val MusicFont = FontFamily(Font(R.font.montserrat_medium))
 /**
  * Pantalla "Now Playing" que muestra los detalles de la canción actual
  * y controles de reproducción completos.
- * 
+ *
  * Ejemplo de implementación MVVM:
  * - Observa estados reactivos del ViewModel
  * - Delega todos los eventos al ViewModel
@@ -104,7 +104,7 @@ fun NowPlayingScreen(
                     tint = Color.White
                 )
             }
-            
+
             Text(
                 text = "Reproduciendo",
                 style = TextStyle(
@@ -114,7 +114,7 @@ fun NowPlayingScreen(
                     fontWeight = FontWeight.Bold
                 )
             )
-            
+
             // Botón del temporizador de suspensión
             IconButton(
                 onClick = { showSleepTimerDialog = true }
@@ -126,9 +126,9 @@ fun NowPlayingScreen(
                 )
             }
         }
-        
+
         Spacer(modifier = Modifier.height(32.dp))
-        
+
         // Album Art con portada real
         currentSong?.let { song ->
             AlbumArtSection(
@@ -143,9 +143,9 @@ fun NowPlayingScreen(
         currentSong?.let { song ->
             SongInfoSection(song = song)
         }
-        
+
         Spacer(modifier = Modifier.height(16.dp))
-        
+
         // Botones de playlist (favoritos y añadir a playlist)
         currentSong?.let { song ->
             PlaylistActionsSection(
@@ -291,9 +291,9 @@ private fun SongInfoSection(song: Song) {
             textAlign = TextAlign.Center,
             maxLines = 2
         )
-        
+
         Spacer(modifier = Modifier.height(8.dp))
-        
+
         Text(
             text = File(song.data).parentFile?.name ?: "Artista Desconocido",
             style = TextStyle(
@@ -322,7 +322,7 @@ private fun ProgressSection(
         } else {
             0f
         }
-        
+
         Slider(
             value = progress,
             onValueChange = { newProgress ->
@@ -336,7 +336,7 @@ private fun ProgressSection(
                 inactiveTrackColor = Color(0xFF8B1A1A)
             )
         )
-        
+
         // Tiempos
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -350,7 +350,7 @@ private fun ProgressSection(
                     fontSize = 14.sp
                 )
             )
-            
+
             Text(
                 text = formatTime(duration),
                 style = TextStyle(
@@ -390,7 +390,7 @@ private fun PlaybackControlsSection(
                 modifier = Modifier.size(32.dp)
             )
         }
-        
+
         // Botón play/pause principal
         IconButton(
             onClick = onTogglePlayPause,
@@ -408,7 +408,7 @@ private fun PlaybackControlsSection(
                 modifier = Modifier.size(40.dp)
             )
         }
-        
+
         // Botón siguiente
         IconButton(
             onClick = onSkipToNext,
@@ -443,7 +443,7 @@ private fun AlbumArtSection(
     modifier: Modifier = Modifier
 ) {
     val albumArt by AlbumArtUtils.rememberAlbumArt(filePath)
-    
+
     Box(
         modifier = modifier
             .clip(CircleShape)
@@ -503,7 +503,7 @@ private fun PlaylistActionsSection(
                 modifier = Modifier.size(24.dp)
             )
         }
-        
+
         // Botón de agregar a playlist
         IconButton(
             onClick = onAddToPlaylist,
@@ -533,7 +533,7 @@ private fun AddToPlaylistDialog(
     onCreateNewPlaylist: (String) -> Unit
 ) {
     var showCreateDialog by remember { mutableStateOf(false) }
-    
+
     AlertDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -576,14 +576,14 @@ private fun AddToPlaylistDialog(
                         }
                     }
                 }
-                
+
                 // Lista de playlists existentes (excluyendo favoritos)
                 items(playlists.filter { it.playlist.playlistId != 1L }) { playlistWithSongs ->
                     Card(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 4.dp)
-                            .clickable { 
+                            .clickable {
                                 onAddToPlaylist(playlistWithSongs.playlist.playlistId)
                                 onDismiss()
                             },
@@ -628,11 +628,11 @@ private fun AddToPlaylistDialog(
         },
         containerColor = Color(0xFF0D0D0D)
     )
-    
+
     // Diálogo para crear nueva playlist
     if (showCreateDialog) {
         var playlistName by remember { mutableStateOf("") }
-        
+
         AlertDialog(
             onDismissRequest = { showCreateDialog = false },
             title = {

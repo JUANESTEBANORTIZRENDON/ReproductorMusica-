@@ -88,7 +88,7 @@ fun SongItem(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                
+
                 Text(
                     text = try {
                         File(song.data).parentFile?.name ?: "Carpeta Desconocida"
@@ -161,9 +161,9 @@ private fun SongAlbumArt(
         modifier = modifier
             .clip(RoundedCornerShape(8.dp))
             .background(
-                if (isCurrentSong) 
+                if (isCurrentSong)
                     Color(0xFF6B1F1F).copy(alpha = 0.6f) // Rojo más claro para canción actual
-                else 
+                else
                     Color(0xFF3D0A0A).copy(alpha = 0.8f) // Rojo oscuro para otras canciones
             ),
         contentAlignment = Alignment.Center
