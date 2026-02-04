@@ -1,13 +1,13 @@
 package com.juan.reproductormusica.service
 
-import android.app.NotificationManager
 import android.app.PendingIntent
-import android.content.Context
 import android.os.Bundle
+import android.util.Log
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.session.MediaSession
@@ -31,14 +31,11 @@ class PlaybackService : MediaSessionService() {
     private var currentPlaylist: List<Song> = emptyList()
     private var currentSongIndex: Int = 0
 
-    // Control de notificaciones
-    private var notificationsAllowed = true // Por defecto habilitado
-
     companion object {
+        private const val TAG = "PlaybackService"
         // Comandos personalizados para acciones específicas
         private const val CUSTOM_COMMAND_TOGGLE_SHUFFLE = "TOGGLE_SHUFFLE"
         private const val CUSTOM_COMMAND_TOGGLE_REPEAT = "TOGGLE_REPEAT"
-        private const val CUSTOM_COMMAND_SET_NOTIFICATIONS = "SET_NOTIFICATIONS_ALLOWED"
     }
 
     override fun onCreate() {
@@ -62,12 +59,12 @@ class PlaybackService : MediaSessionService() {
             .setHandleAudioBecomingNoisy(true) // pausa cuando se desconectan auriculares
             .build()
 
-        // Agregar listener para actualizar el índice actual y controlar notificaciones
+        // Agregar listener para actualizar el índice actual y manejar errores
         player.addListener(object : Player.Listener {
 
             override fun onPlaybackStateChanged(playbackState: Int) {
-                // 1) Si termina la playlist, no hay repeat y el shuffle está activo,
-                //    saltar a una canción aleatoria distinta de la actual
+                // Si termina la playlist, no hay repeat y el shuffle está activo,
+                // saltar a una canción aleatoria distinta de la actual
                 if (
                     playbackState == Player.STATE_ENDED &&
                     player.repeatMode == Player.REPEAT_MODE_OFF &&
@@ -80,25 +77,17 @@ class PlaybackService : MediaSessionService() {
                     player.seekToDefaultPosition(nextIdx)
                     player.play()
                 }
-
-                // 2) Control de notificaciones (si están deshabilitadas, suprimir)
-                if (!notificationsAllowed) {
-                    updateNotificationState()
-                }
             }
 
             override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
                 currentSongIndex = player.currentMediaItemIndex
-                // Suprimir notificaciones si están deshabilitadas
-                if (!notificationsAllowed) {
-                    updateNotificationState()
-                }
             }
 
-            override fun onIsPlayingChanged(isPlaying: Boolean) {
-                // Suprimir notificaciones cuando cambie el estado de reproducción si están deshabilitadas
-                if (!notificationsAllowed) {
-                    updateNotificationState()
+            override fun onPlayerError(error: PlaybackException) {
+                Log.e(TAG, "Error en la reproducción: ${error.message}", error)
+                // Aquí se podría implementar una lógica de reintento si es un error de red
+                if (error.errorCode == PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED) {
+                    // Opcional: Reintentar después de un delay o esperar a conexión
                 }
             }
         })
@@ -133,7 +122,6 @@ class PlaybackService : MediaSessionService() {
             // Agregar comandos personalizados
             availableSessionCommands.add(SessionCommand(CUSTOM_COMMAND_TOGGLE_SHUFFLE, Bundle.EMPTY))
             availableSessionCommands.add(SessionCommand(CUSTOM_COMMAND_TOGGLE_REPEAT, Bundle.EMPTY))
-            availableSessionCommands.add(SessionCommand(CUSTOM_COMMAND_SET_NOTIFICATIONS, Bundle.EMPTY))
 
             return MediaSession.ConnectionResult.accept(
                 availableSessionCommands.build(),
@@ -158,12 +146,6 @@ class PlaybackService : MediaSessionService() {
                         Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ONE
                         else -> Player.REPEAT_MODE_OFF
                     }
-                    return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
-                }
-                CUSTOM_COMMAND_SET_NOTIFICATIONS -> {
-                    notificationsAllowed = args.getBoolean("notifications_allowed", false)
-                    // Control agresivo de notificaciones
-                    updateNotificationState()
                     return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
                 }
             }
@@ -235,45 +217,8 @@ class PlaybackService : MediaSessionService() {
         } else null
     }
 
-    // Control agresivo de notificaciones
-    private fun updateNotificationState() {
-        if (!notificationsAllowed) {
-            // Suprimir todas las notificaciones agresivamente
-            suppressAllNotifications()
-        }
-    }
-
-    // Método para suprimir todas las notificaciones de forma agresiva
-    private fun suppressAllNotifications() {
-        try {
-            val notificationManager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-
-            // 1. Detener foreground service inmediatamente
-            stopForeground(STOP_FOREGROUND_REMOVE)
-
-            // 2. Cancelar TODAS las notificaciones
-            notificationManager.cancelAll()
-
-            // 3. Cancelar por rangos “por si acaso”
-            for (id in 1..1000) {
-                try { notificationManager.cancel(id) } catch (_: Exception) {}
-            }
-
-            // 4. Reintentos rápidos
-            val handler = android.os.Handler(android.os.Looper.getMainLooper())
-            handler.post { try { stopForeground(STOP_FOREGROUND_REMOVE); notificationManager.cancelAll() } catch (_: Exception) {} }
-            handler.postDelayed({ try { stopForeground(STOP_FOREGROUND_REMOVE); notificationManager.cancelAll() } catch (_: Exception) {} }, 50)
-            handler.postDelayed({ try { stopForeground(STOP_FOREGROUND_REMOVE); notificationManager.cancelAll() } catch (_: Exception) {} }, 200)
-
-        } catch (_: Exception) {
-            // Silencio: no romper el servicio
-        }
-    }
-
     // Implementación requerida de MediaSessionService
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? {
-        // SIEMPRE devolver mediaSession para que el reproductor funcione
-        // Las notificaciones se controlan por separado
         return mediaSession
     }
 
